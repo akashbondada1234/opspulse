@@ -4,7 +4,7 @@
 
 OpsPulse is a MERN application for tracking application incidents, service health, and deployment activity from one operational dashboard. It is being built as a practical engineering assessment project for Frigga Cloud Labs.
 
-> **Development status:** Phase 1 (project foundation) and Phase 2 (database models, REST API, dashboard aggregation, and backend tests) are complete and verified. The React interface is still the default Vite starter and will be replaced in Phase 3. MongoDB Atlas persistence and screenshots are not yet available.
+> **Development status:** Phases 1–3 are complete: the project foundation, database models and REST API, and the React interface are built and verified. CRUD workflows, filters, validation, notifications, and responsive layouts were exercised in a browser against the live API. Real MongoDB Atlas persistence, automated frontend tests, and a hosted demo URL are still pending.
 
 ## Problem statement
 
@@ -30,9 +30,15 @@ Implemented in the API:
 - Centralised error handling with consistent JSON responses and safe messages.
 - Health endpoint reporting application, server, and database connectivity.
 
-Still planned for the React client:
+Implemented in the React client:
 
-- Responsive SaaS-style interface, reusable components, loading/empty/error states, confirmation dialogs, and notifications.
+- Dashboard with stat cards, an incident status donut, a severity bar chart, recent incidents and deployments, and a service health breakdown.
+- Incidents list with debounced title search, severity/status/service filters, pagination, create/edit modals, and delete confirmation.
+- Incident details page with status and resolution updates, metadata, and a timeline.
+- Services list with search and environment/health filters plus create, edit, and delete.
+- Deployments list with search and service/environment/status filters, pagination, and create/edit/delete.
+- Client-side validation mirrored from the API, server field-error mapping, loading skeletons, empty states, retryable error states, toast notifications, and a 404 page.
+- Responsive layout with a collapsible sidebar, accessible dialogs, focus handling, and a skip link.
 
 ## Technology stack
 
@@ -71,6 +77,15 @@ Backend responsibilities:
 - `middleware/` — request validation, 404 handling, central error handling.
 - `validators/` — `express-validator` rules per resource.
 - `utils/` — async wrapper, pagination, regex escaping, shared constants.
+
+Frontend responsibilities:
+
+- `pages/` — route-level screens, lazily loaded with code splitting.
+- `components/common/` — buttons, modals, confirmations, pagination, and state components.
+- `components/<resource>/` — resource tables, forms, and dashboard widgets.
+- `hooks/` — async data loading and debounced search.
+- `services/api.js` — the single Axios instance and endpoint functions; response errors are normalised here.
+- `styles/` — design tokens, layout, and page styles.
 
 ## Database design
 
@@ -125,6 +140,22 @@ Full endpoint reference, query parameters, payloads, and status codes: [docs/API
 | `GET/POST /api/deployments` | List or create deployments |
 | `GET/PUT/DELETE /api/deployments/:id` | Read, update, or delete a deployment |
 | `GET /api/dashboard/stats` | Database-driven dashboard statistics |
+
+## Screenshots
+
+Captured from the running application with seeded demo data on 10 December 2026. The browser viewport was 874 px wide, so the layout is shown in its responsive (collapsed sidebar) form.
+
+| Dashboard | Incidents |
+| --- | --- |
+| ![Dashboard](screenshots/dashboard.png) | ![Incidents list](screenshots/incidents-list.png) |
+
+| Incident details | Services |
+| --- | --- |
+| ![Incident details](screenshots/incident-details.png) | ![Services list](screenshots/services-list.png) |
+
+| Deployments | Create incident form |
+| --- | --- |
+| ![Deployments list](screenshots/deployments-list.png) | ![Create incident](screenshots/incident-create-modal.png) |
 
 ## Repository structure
 
@@ -224,7 +255,7 @@ Tests:       28 passed, 28 total
 
 Covered areas include service CRUD and duplicate-name conflicts, incident CRUD with populated services, search/filters/pagination, deployment CRUD and date validation, invalid ids, unsafe service deletion, malformed JSON, body-size limits, CORS rejection, unknown routes, health status, and dashboard aggregation.
 
-Full test notes, the manual checklist, and the debugging log are in [docs/TESTING.md](docs/TESTING.md). Frontend tests are not implemented yet.
+Full test notes, the manual checklist, the browser verification log, and the debugging log are in [docs/TESTING.md](docs/TESTING.md). Phase 3 was additionally exercised end to end in a browser against a live API: services, incidents, and deployments were each created, edited, and deleted, and search, filters, validation, confirmations, toasts, empty states, and error states were checked. Automated frontend tests are not implemented yet.
 
 ## Code0 usage
 
@@ -232,9 +263,9 @@ Genuine Code0 activities will be recorded in [docs/CODE0_USAGE.md](docs/CODE0_US
 
 ## Known limitations
 
-- The React client is still the default Vite starter; the OpsPulse UI is Phase 3 work.
-- Real MongoDB Atlas persistence has not been verified yet because no connection string is configured. Automated tests use an in-memory MongoDB.
-- No screenshots, live demo URL, or frontend tests exist yet.
+- Real MongoDB Atlas persistence has not been verified yet because no connection string is configured. Automated tests and the Phase 3 browser run used an ephemeral in-memory MongoDB.
+- No frontend automated tests or hosted demo URL yet.
+- Screenshots were captured at a 874 px viewport, so they show the responsive layout rather than a wide desktop layout.
 - The API has no authentication; it is scoped as a non-authenticated assessment application.
 - Development-only tooling currently reports 19 moderate npm advisories from Jest and watcher dependencies. Production dependencies audit clean.
 
@@ -242,6 +273,6 @@ Genuine Code0 activities will be recorded in [docs/CODE0_USAGE.md](docs/CODE0_US
 
 1. Phase 1 - project initialization and environment verification. **Complete.**
 2. Phase 2 - MongoDB models, REST APIs, validation, dashboard aggregation, API tests. **Complete.**
-3. Phase 3 - React interface and API integration.
+3. Phase 3 - React interface and API integration. **Complete.**
 4. Phase 4 - end-to-end verification, bug fixes, and automated frontend tests.
 5. Phase 5 - screenshots, deployment, final documentation, and submission review.

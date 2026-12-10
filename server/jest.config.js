@@ -1,6 +1,8 @@
 module.exports = {
   testEnvironment: 'node',
-  testTimeout: 30000,
+  // The first run downloads a MongoDB binary for mongodb-memory-server, which can
+  // take several minutes on a cold cache. Later runs connect in a few seconds.
+  testTimeout: 180000,
   setupFilesAfterEnv: ['<rootDir>/tests/setup.js'],
   collectCoverageFrom: [
     'controllers/**/*.js',
