@@ -6,7 +6,7 @@ OpsPulse is a MERN application for tracking application incidents, service healt
 
 Repository: https://github.com/akashbondada1234/opspulse
 
-> **Development status:** Phases 1–4 are complete: foundation, REST API, React interface, and verification. CRUD workflows, filters, validation, notifications, and responsive layouts were exercised in a browser against the live API. Persistence was verified against a local Docker MongoDB instance, including API and database restarts. Automated frontend tests are in place. A hosted demo URL has not been deployed.
+> **Status:** All five phases are complete: foundation, REST API, React interface, verification, and final documentation. CRUD workflows, filters, validation, notifications, and responsive layouts were exercised in a browser against the live API. Persistence was verified against a local Docker MongoDB instance, including API and database restarts. Automated tests pass (28 backend, 20 frontend). Three genuine Code0 sessions are documented. A hosted demo URL has not been deployed; screenshots and the local run instructions provide the demonstration.
 
 ## Problem statement
 
@@ -271,7 +271,7 @@ Backend tests use Jest, Supertest, and `mongodb-memory-server`. They exercise th
 npm run test:server
 ```
 
-Executed Phase 2 result (10 December 2026):
+Latest run (11 December 2026):
 
 ```text
 Test Suites: 1 passed, 1 total
@@ -286,7 +286,7 @@ Frontend tests use Vitest and React Testing Library:
 npm run test:client
 ```
 
-Executed result (10 December 2026): 5 test files and 20 tests passed, covering formatting helpers, badges, pagination, the data hook, and incident form validation and payloads.
+Latest run (11 December 2026): 5 test files and 20 tests passed, covering formatting helpers, badges, pagination, the data hook, and incident form validation and payloads.
 
 Run both suites from the repository root:
 
@@ -298,15 +298,19 @@ Real persistence was verified against the local Docker MongoDB container: record
 
 Full test notes, the manual checklist, the real-MongoDB verification log, the browser verification log, and the debugging log are in [docs/TESTING.md](docs/TESTING.md). Phase 3 was additionally exercised end to end in a browser against a live API: services, incidents, and deployments were each created, edited, and deleted, and search, filters, validation, confirmations, toasts, empty states, and error states were checked.
 
-## Code0 usage
+## AI development experience (Code0)
 
-Three genuine Code0 sessions are recorded in [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md), including the exact prompts, Code0's answers, timings, and the independent checks performed afterwards:
+Code0 (the CodeZero VS Code extension) was installed, signed in with Frigga, and connected to the GitHub Copilot CLI. I used it for application understanding, error-path tracing, and test review, and I treated every answer as a claim to check rather than as code to paste. Three specific tasks are documented:
 
-1. Explaining the React-to-Express request flow.
-2. Tracing duplicate-service error handling.
-3. Reviewing service API test coverage.
+| Task | How Code0 helped | What I independently verified | Final outcome |
+| --- | --- | --- | --- |
+| Understanding the React-to-Express request flow | Searched the workspace with `rg` and file reads, then named the entry points, Axios service, Vite proxy, routes, controllers, and models | Read the same files and observed a live `GET /api/services` through the Vite proxy returning seeded data | Flow confirmed; corrected two of my own assumptions about the Axios interceptor and StrictMode double-fetching |
+| Tracing duplicate-service error handling | Located the validator, `ensureUniqueName` in the controller, the error middleware, and the form's error mapping | Sent a duplicate `POST` and received `409` with the exact message; read `ServiceForm.jsx` to confirm the form-level alert | Confirmed uniqueness is a controller rule, not a validator rule, and that the 409 carries no field-level `errors` array |
+| Reviewing service API test coverage | Compared `server/tests/api.test.js` with `serviceController.js` and ranked three uncovered behaviors by risk | Reproduced each claim live: case-variant self-rename `200`, deleting a missing id `404`, and `?search=payments` returning one row | All three gaps were real and are recorded as test backlog; the existing 28 tests still pass |
 
-No interactions have been fabricated, and OpenCode assistance is kept separate from Code0 documentation.
+Exact prompts, Code0's verbatim answers, tool counts, durations, and verification steps are in [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md). A screenshot of the first session is in `screenshots/code0-chat.png`.
+
+Code0 was not used to generate application code, and no answer was accepted without independent verification. OpenCode assistance is kept separate from Code0 documentation.
 
 ## Known limitations
 
