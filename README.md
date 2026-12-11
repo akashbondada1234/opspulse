@@ -4,7 +4,7 @@
 
 OpsPulse is a MERN application for tracking application incidents, service health, and deployment activity from one operational dashboard. It is being built as a practical engineering assessment project for Frigga Cloud Labs.
 
-> **Development status:** Phases 1–3 are complete: the project foundation, database models and REST API, and the React interface are built and verified. CRUD workflows, filters, validation, notifications, and responsive layouts were exercised in a browser against the live API. Real MongoDB Atlas persistence, automated frontend tests, and a hosted demo URL are still pending.
+> **Development status:** Phases 1–4 are complete: foundation, REST API, React interface, and verification. CRUD workflows, filters, validation, notifications, and responsive layouts were exercised in a browser against the live API. Persistence was verified against a local Docker MongoDB instance, including API and database restarts. Automated frontend tests are in place. A hosted demo URL has not been deployed.
 
 ## Problem statement
 
@@ -50,7 +50,7 @@ Implemented in the React client:
 
 **Testing:** Jest, Supertest, React Testing Library, Vitest
 
-**Security and tooling:** dotenv, Helmet, CORS, express-validator, Git, GitHub, Postman, MongoDB Atlas, Code0
+**Security and tooling:** dotenv, Helmet, CORS, express-validator, Git, GitHub, Postman, Docker, Code0
 
 ## Architecture
 
@@ -173,8 +173,9 @@ opspulse/
 
 - Node.js 18 or newer
 - npm
-- MongoDB Atlas cluster or a local MongoDB instance
+- MongoDB: a local server, a Docker container, or a hosted connection string
 - Git
+- Optional: Docker Desktop, if you want the same local database used during verification
 
 ## Local setup
 
@@ -194,6 +195,15 @@ Copy-Item server/.env.example server/.env
 ```
 
 Edit `server/.env` and provide your own MongoDB connection string. Never commit this file.
+
+To run the same local database used for the verification described below:
+
+```powershell
+docker volume create opspulse-mongo-data
+docker run -d --name opspulse-mongo -p 127.0.0.1:27017:27017 -v opspulse-mongo-data:/data/db mongo:7
+```
+
+Then use `MONGODB_URI=mongodb://127.0.0.1:27017/opspulse`. The named volume keeps data across container restarts.
 
 ### 3. Seed optional demo data
 
@@ -255,7 +265,23 @@ Tests:       28 passed, 28 total
 
 Covered areas include service CRUD and duplicate-name conflicts, incident CRUD with populated services, search/filters/pagination, deployment CRUD and date validation, invalid ids, unsafe service deletion, malformed JSON, body-size limits, CORS rejection, unknown routes, health status, and dashboard aggregation.
 
-Full test notes, the manual checklist, the browser verification log, and the debugging log are in [docs/TESTING.md](docs/TESTING.md). Phase 3 was additionally exercised end to end in a browser against a live API: services, incidents, and deployments were each created, edited, and deleted, and search, filters, validation, confirmations, toasts, empty states, and error states were checked. Automated frontend tests are not implemented yet.
+Frontend tests use Vitest and React Testing Library:
+
+```powershell
+npm run test:client
+```
+
+Executed result (10 December 2026): 5 test files and 20 tests passed, covering formatting helpers, badges, pagination, the data hook, and incident form validation and payloads.
+
+Run both suites from the repository root:
+
+```powershell
+npm test
+```
+
+Real persistence was verified against the local Docker MongoDB container: records created through the API remained readable after stopping and restarting the API and after restarting the database container. A referenced service returned `409` on delete, and probe records were removed afterwards.
+
+Full test notes, the manual checklist, the real-MongoDB verification log, the browser verification log, and the debugging log are in [docs/TESTING.md](docs/TESTING.md). Phase 3 was additionally exercised end to end in a browser against a live API: services, incidents, and deployments were each created, edited, and deleted, and search, filters, validation, confirmations, toasts, empty states, and error states were checked.
 
 ## Code0 usage
 
@@ -263,8 +289,8 @@ Genuine Code0 activities will be recorded in [docs/CODE0_USAGE.md](docs/CODE0_US
 
 ## Known limitations
 
-- Real MongoDB Atlas persistence has not been verified yet because no connection string is configured. Automated tests and the Phase 3 browser run used an ephemeral in-memory MongoDB.
-- No frontend automated tests or hosted demo URL yet.
+- Persistence was verified against a local Docker MongoDB 7 instance, not a hosted MongoDB Atlas cluster. No hosted demo URL has been deployed.
+- Automated frontend coverage is 20 component and hook tests; full-page flows remain covered by the manual browser verification.
 - Screenshots were captured at a 874 px viewport, so they show the responsive layout rather than a wide desktop layout.
 - The API has no authentication; it is scoped as a non-authenticated assessment application.
 - Development-only tooling currently reports 19 moderate npm advisories from Jest and watcher dependencies. Production dependencies audit clean.
@@ -274,5 +300,5 @@ Genuine Code0 activities will be recorded in [docs/CODE0_USAGE.md](docs/CODE0_US
 1. Phase 1 - project initialization and environment verification. **Complete.**
 2. Phase 2 - MongoDB models, REST APIs, validation, dashboard aggregation, API tests. **Complete.**
 3. Phase 3 - React interface and API integration. **Complete.**
-4. Phase 4 - end-to-end verification, bug fixes, and automated frontend tests.
+4. Phase 4 - end-to-end verification, bug fixes, real-database persistence checks, and automated frontend tests. **Complete.**
 5. Phase 5 - screenshots, deployment, final documentation, and submission review.

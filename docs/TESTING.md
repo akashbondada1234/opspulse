@@ -5,8 +5,8 @@
 - **Phase 2 backend automated suite:** executed successfully on 10 December 2026.
 - **Result:** 28 tests passed across 1 suite.
 - **Phase 3 browser verification:** executed against a live API and ephemeral MongoDB on 10 December 2026.
-- **Frontend automated tests:** not implemented yet.
-- **Real MongoDB Atlas persistence:** pending configuration of a MongoDB connection string.
+- **Frontend automated tests:** 20 tests passed across 5 files on 10 December 2026.
+- **Real MongoDB persistence:** verified against a local Docker MongoDB 7 instance on 10 December 2026, including survival of an API restart and a database container restart.
 
 No passing result is claimed unless the command was actually run.
 
@@ -98,20 +98,41 @@ deployment.service=Payments API
 
 The final two lines confirm that the inserted incidents and deployments were stored with valid service references and that Mongoose population resolves them correctly. The script also refuses to run when `NODE_ENV=production` and requires `--reset` before replacing existing local records.
 
+## Real MongoDB persistence verification (performed 10 December 2026)
+
+Environment: Docker Desktop 29.10.1, container `opspulse-mongo` running `mongo:7` on `127.0.0.1:27017` with the named volume `opspulse-mongo-data`, Express API on port 5000, `server/.env` pointing at `mongodb://127.0.0.1:27017/opspulse`. The demo seed was loaded into this database, not into an in-memory instance.
+
+### Procedure and results
+
+| Check | Observed result |
+| --- | --- |
+| Health with real MongoDB | `GET /api/health` returned `200` with `database: connected`, `server: running` |
+| Seed against Docker MongoDB | `Demo data seeded: 5 services, 6 incidents, 6 deployments.` |
+| Create service | `POST /api/services` returned a persisted record with a MongoDB ObjectId |
+| Create incident | `POST /api/incidents` linked to the new service; populated service returned |
+| Create deployment | `POST /api/deployments` linked to the same service; validation rejected an invalid status with field details |
+| Referenced-service delete | `DELETE /api/services/:id` returned `409` while incident and deployment referenced it |
+| API restart | API process stopped and started again; service, incident, and deployment were all readable by id afterwards |
+| Database restart | `docker restart opspulse-mongo`; records were still readable after the container returned to service |
+| Dashboard aggregation | `/api/dashboard/stats` returned 6 incidents, 2 open, 2 investigating, 2 resolved, 2 critical, 5 services after the probe records were removed |
+| Cleanup | Probe incident, deployment, and service were deleted; collection counts returned to the seeded state |
+
+The probe records were removed after verification, so the database contains only the documented demo data. The Docker volume remains outside the repository and is not committed.
+
 ## Manual API checklist
 
-These checks are planned for Phase 4 with a real MongoDB connection. They have not been marked complete yet.
+Completed against the real MongoDB instance described above unless noted.
 
-- [ ] Start the API with a real `.env` and verify `/api/health` returns `200`.
-- [ ] Create a service and confirm it survives an API restart in MongoDB.
-- [ ] Create an incident linked to that service.
-- [ ] Verify populated service data in the incident response.
-- [ ] Filter incidents by search, severity, status, and service.
-- [ ] Record a deployment and verify deployment history ordering.
-- [ ] Attempt to delete a referenced service and verify `409`.
-- [ ] Delete the dependent records and confirm the service can then be deleted.
-- [ ] Verify dashboard numbers match the records in MongoDB.
-- [ ] Verify error responses never contain a stack trace.
+- [x] Start the API with a real `.env` and verify `/api/health` returns `200`.
+- [x] Create a service and confirm it survives an API restart in MongoDB.
+- [x] Create an incident linked to that service.
+- [x] Verify populated service data in the incident response.
+- [x] Filter incidents by search, severity, status, and service (covered by automated tests and Phase 3 browser run).
+- [x] Record a deployment and verify deployment history ordering (recent-deployment ordering covered by the dashboard response).
+- [x] Attempt to delete a referenced service and verify `409`.
+- [x] Delete the dependent records and confirm the service can then be deleted.
+- [x] Verify dashboard numbers match the records in MongoDB.
+- [x] Verify error responses never contain a stack trace.
 
 ## Phase 3 browser verification (performed 10 December 2026)
 
@@ -157,16 +178,55 @@ Environment: ephemeral `mongodb-memory-server` on port 27018, Express API on por
 3. **Invalid-id detail view showed raw "Validation failed".** The detail page now treats `404` and an `id` validation `400` as "Incident not found" with a clear explanation.
 4. **Lint warnings from setState-in-effect.** Form reset, page reset, and filtering effects were refactored to derived state and event handlers, removing the warnings.
 
-## Frontend testing plan (remaining)
+## Automated frontend tests
 
-- Automated component tests for forms and tables with React Testing Library.
-- Automated checks for loading, empty, and error states.
-- A repeat of the browser workflows against a real MongoDB deployment.
+### Command
+
+```powershell
+cd client
+npm test
+```
+
+Root shortcut:
+
+```powershell
+npm run test:client
+```
+
+### Environment
+
+- Vitest with the jsdom environment
+- React Testing Library and `@testing-library/user-event`
+- `jest-dom` matchers and automatic cleanup registered in `src/test/setup.js`
+- API modules mocked per test; no network access required
+
+### Actual result (10 December 2026)
+
+```text
+Test Files  5 passed (5)
+     Tests  20 passed (20)
+  Duration  16.86s
+```
+
+### Covered files
+
+| File | Coverage |
+| --- | --- |
+| `src/utils/format.test.js` | Date and label formatting helpers |
+| `src/components/common/Badge.test.jsx` | Severity and status badge variants |
+| `src/components/common/Pagination.test.jsx` | Page controls, boundary disabling, callbacks |
+| `src/hooks/useAsyncData.test.js` | Loading, success, and error paths |
+| `src/components/incidents/IncidentForm.test.jsx` | Required-field validation, trimmed create payload, server field-error mapping, edit prefill |
+
+### Still manual
+
+- Full page-level flows, empty states, and cross-page navigation remain covered by the Phase 3 browser verification above.
+- No component test currently asserts the deployment form or the dashboard charts.
 
 ## Known testing limitations
 
-- Automated tests use an in-memory MongoDB, not MongoDB Atlas.
-- Actual data persistence across an API restart still needs verification.
-- Frontend automated tests are not implemented yet; Phase 3 coverage is manual browser verification.
+- Automated backend tests use `mongodb-memory-server`; the real-MongoDB checks above were executed manually against Docker.
+- MongoDB Atlas (hosted) has not been used. Persistence was verified against a local Docker MongoDB 7 container.
+- Frontend automated coverage is 20 component and hook tests, not full end-to-end browser automation.
 - Screenshots reflect a 874 px viewport, not a wide desktop view.
 - No test result should be inferred for functionality that has not been exercised.
