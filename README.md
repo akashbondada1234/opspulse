@@ -2,7 +2,9 @@
 
 **Incident & Deployment Management System**
 
-OpsPulse is a MERN application for tracking application incidents, service health, and deployment activity from one operational dashboard. It is being built as a practical engineering assessment project for Frigga Cloud Labs.
+OpsPulse is a MERN application for tracking application incidents, service health, and deployment activity from one operational dashboard. It was built as a practical engineering assessment project for Frigga Cloud Labs.
+
+Repository: https://github.com/akashbondada1234/opspulse
 
 > **Development status:** Phases 1–4 are complete: foundation, REST API, React interface, and verification. CRUD workflows, filters, validation, notifications, and responsive layouts were exercised in a browser against the live API. Persistence was verified against a local Docker MongoDB instance, including API and database restarts. Automated frontend tests are in place. A hosted demo URL has not been deployed.
 
@@ -157,6 +159,12 @@ Captured from the running application with seeded demo data on 10 December 2026.
 | --- | --- |
 | ![Deployments list](screenshots/deployments-list.png) | ![Create incident](screenshots/incident-create-modal.png) |
 
+The genuine Code0 session recorded in [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md):
+
+| Code0 chat in VS Code |
+| --- |
+| ![Code0 chat](screenshots/code0-chat.png) |
+
 ## Repository structure
 
 ```text
@@ -178,6 +186,13 @@ opspulse/
 - Optional: Docker Desktop, if you want the same local database used during verification
 
 ## Local setup
+
+### 0. Clone the repository
+
+```powershell
+git clone https://github.com/akashbondada1234/opspulse.git
+cd opspulse
+```
 
 ### 1. Install dependencies
 
@@ -285,7 +300,13 @@ Full test notes, the manual checklist, the real-MongoDB verification log, the br
 
 ## Code0 usage
 
-Genuine Code0 activities will be recorded in [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md). No interactions have been fabricated. OpenCode assistance is kept separate from Code0 documentation.
+Three genuine Code0 sessions are recorded in [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md), including the exact prompts, Code0's answers, timings, and the independent checks performed afterwards:
+
+1. Explaining the React-to-Express request flow.
+2. Tracing duplicate-service error handling.
+3. Reviewing service API test coverage.
+
+No interactions have been fabricated, and OpenCode assistance is kept separate from Code0 documentation.
 
 ## Known limitations
 
@@ -293,6 +314,7 @@ Genuine Code0 activities will be recorded in [docs/CODE0_USAGE.md](docs/CODE0_US
 - Automated frontend coverage is 20 component and hook tests; full-page flows remain covered by the manual browser verification.
 - Screenshots were captured at a 874 px viewport, so they show the responsive layout rather than a wide desktop layout.
 - The API has no authentication; it is scoped as a non-authenticated assessment application.
+- Code0 is installed and was used for three recorded sessions, but the repository was not indexed into its team graph (the Graph view reports `0 nodes`). Code0 chat worked through local file search instead. See [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md).
 - Development-only tooling currently reports 19 moderate npm advisories from Jest and watcher dependencies. Production dependencies audit clean.
 
 ## Roadmap
