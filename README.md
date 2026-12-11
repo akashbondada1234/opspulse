@@ -323,4 +323,4 @@ No interactions have been fabricated, and OpenCode assistance is kept separate f
 2. Phase 2 - MongoDB models, REST APIs, validation, dashboard aggregation, API tests. **Complete.**
 3. Phase 3 - React interface and API integration. **Complete.**
 4. Phase 4 - end-to-end verification, bug fixes, real-database persistence checks, and automated frontend tests. **Complete.**
-5. Phase 5 - screenshots, deployment, final documentation, and submission review.
+5. Phase 5 - screenshots, final documentation, and submission review. **Complete.** A hosted deployment is not included; the app runs locally against MongoDB and can be deployed to any Node host by setting `MONGODB_URI`, `CLIENT_URL`, and `VITE_API_URL`.
